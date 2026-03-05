@@ -32,7 +32,7 @@ const GameController = (() => {
         document.addEventListener('keydown', e => {
             if (e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === 'Enter') handleKey('ENTER');
-            else if (e.key === 'Backspace') handleKey('⌫');
+            else if (e.key === 'Backspace') handleKey('BACKSPACE');
             else if (/^[a-zA-Z]$/.test(e.key)) handleKey(e.key.toUpperCase());
         });
 
@@ -77,7 +77,7 @@ const GameController = (() => {
     function handleKey(k) {
         if (GameModel.gameOver) return;
 
-        if (k === '⌫' || k === 'BACKSPACE') {
+        if (k === 'BACKSPACE') {
             if (GameModel.deleteLetter()) {
                 GameView.updateTileText(GameModel.currentRow, GameModel.currentCol, '');
             }
@@ -115,7 +115,7 @@ const GameController = (() => {
         if (isGameOver) {
             setTimeout(() => {
                 if (won) {
-                    const msgs = ['🔥 SHEESH!', '🏆 GOAT BEHAVIOR', '💯 NOCAP', '🎯 RIZZ LEVEL: MAX', '👑 SLAY'];
+                    const msgs = ['SHEESH!', 'GOAT BEHAVIOR', 'NOCAP', 'RIZZ LEVEL: MAX', 'SLAY'];
                     GameView.showToast(msgs[Math.min(guessNum - 1, msgs.length - 1)]);
                 } else {
                     GameView.showToast(`The word was ${GameModel.answer}`, 3000);
@@ -165,7 +165,7 @@ const GameController = (() => {
 
         if (navigator.clipboard) {
             navigator.clipboard.writeText(text)
-                .then(() => GameView.showToast('Copied to clipboard! 📋'))
+                .then(() => GameView.showToast('Copied to clipboard!'))
                 .catch(() => fallbackCopy(text));
         } else if (navigator.share) {
             navigator.share({ text }).catch(() => {});
@@ -183,7 +183,7 @@ const GameController = (() => {
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
-        GameView.showToast('Copied to clipboard! 📋');
+        GameView.showToast('Copied to clipboard!');
     }
 
     return { init };

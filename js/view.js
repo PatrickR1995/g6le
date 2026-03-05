@@ -11,8 +11,15 @@ const GameView = (() => {
         grid.innerHTML = '';
 
         const maxW = Math.min(window.innerWidth - 32, 560);
-        const tileSize = Math.max(38, Math.min(62, Math.floor((maxW - (wordLen - 1) * 5) / wordLen)));
-        const fontSize = tileSize < 48 ? '1.2rem' : '1.8rem';
+        const tileSizeW = Math.floor((maxW - (wordLen - 1) * 5) / wordLen);
+
+        // Also constrain by available height
+        const container = document.getElementById('grid-container');
+        const availH = container.clientHeight || (window.innerHeight - 220);
+        const tileSizeH = Math.floor((availH - (maxGuesses - 1) * 5) / maxGuesses);
+
+        const tileSize = Math.max(32, Math.min(62, tileSizeW, tileSizeH));
+        const fontSize = tileSize < 42 ? '1rem' : tileSize < 48 ? '1.2rem' : '1.8rem';
 
         grid.style.gridTemplateColumns = `repeat(${wordLen}, ${tileSize}px)`;
         grid.style.gridTemplateRows = `repeat(${maxGuesses}, ${tileSize}px)`;
@@ -70,7 +77,11 @@ const GameView = (() => {
             row.forEach(k => {
                 const btn = document.createElement('button');
                 btn.className = 'key' + (k.length > 1 ? ' wide' : '');
-                btn.textContent = k;
+                if (k === 'BACKSPACE') {
+                    btn.innerHTML = '<i class="fa-solid fa-delete-left"></i>';
+                } else {
+                    btn.textContent = k;
+                }
                 btn.dataset.key = k;
                 btn.addEventListener('mousedown', e => e.preventDefault());
                 btn.addEventListener('click', () => onKeyPress(k));
