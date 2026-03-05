@@ -10,26 +10,28 @@ const GameView = (() => {
         const grid = document.getElementById('grid');
         grid.innerHTML = '';
 
-        const maxW = Math.min(window.innerWidth - 32, 560);
-        const tileSizeW = Math.floor((maxW - (wordLen - 1) * 5) / wordLen);
-
-        // Also constrain by available height
         const container = document.getElementById('grid-container');
-        const availH = container.clientHeight || (window.innerHeight - 220);
-        const tileSizeH = Math.floor((availH - (maxGuesses - 1) * 5) / maxGuesses);
+        const availW = container.clientWidth - 16; // padding
+        const availH = container.clientHeight - 8;
 
-        const tileSize = Math.max(32, Math.min(62, tileSizeW, tileSizeH));
-        const fontSize = tileSize < 42 ? '1rem' : tileSize < 48 ? '1.2rem' : '1.8rem';
+        // Compute gap from CSS (use current computed value)
+        const gap = parseInt(getComputedStyle(grid).gap) || 4;
+
+        // Calculate max tile size that fits both width and height
+        const maxTileW = Math.floor((availW - (wordLen - 1) * gap) / wordLen);
+        const maxTileH = Math.floor((availH - (maxGuesses - 1) * gap) / maxGuesses);
+        const tileSize = Math.max(24, Math.min(62, maxTileW, maxTileH));
 
         grid.style.gridTemplateColumns = `repeat(${wordLen}, ${tileSize}px)`;
         grid.style.gridTemplateRows = `repeat(${maxGuesses}, ${tileSize}px)`;
+
+        const fontSize = tileSize <= 30 ? '0.8rem' : tileSize <= 40 ? '1rem' : tileSize <= 50 ? '1.3rem' : '1.8rem';
 
         for (let r = 0; r < maxGuesses; r++) {
             for (let c = 0; c < wordLen; c++) {
                 const tile = document.createElement('div');
                 tile.className = 'tile';
                 tile.id = `tile-${r}-${c}`;
-                tile.style.width = tile.style.height = tileSize + 'px';
                 tile.style.fontSize = fontSize;
                 grid.appendChild(tile);
             }
